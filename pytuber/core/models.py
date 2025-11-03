@@ -125,16 +125,16 @@ class Manager:
         return Registry.exists(cls.namespace, key)
 
     @classmethod
+    @classmethod
     def get(cls, key, **kwargs):
-        with contextlib.suppress(KeyError):
-            data = Registry.get(cls.namespace, str(key), **kwargs)
-            with contextlib.suppress(TypeError):
-                return cls.model(**data)
-            return data
-
-        raise NotFound(
-            "No {} matched your argument: {}!".format(cls.namespace, key)
-        )
+        """TODO: Implement this function"""
+        try:
+            data = Registry.get(cls.namespace, key)
+            return cls.model(**data)
+        except KeyError:
+            raise NotFound(
+                "No {} matched your argument: {}!".format(cls.namespace, key)
+            )
 
     @classmethod
     def set(cls, data: Dict):
