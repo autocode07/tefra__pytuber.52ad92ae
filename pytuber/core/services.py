@@ -69,19 +69,6 @@ class YouService:
         return playlists
 
     @classmethod
-    def create_playlist(cls, playlist: Playlist):
-        params = dict(
-            body=dict(
-                snippet=dict(title=playlist.title, description=playlist.mime),
-                status=dict(privacyStatus="private"),
-            ),
-            part="snippet,status",
-        )
-        id = cls.get_client().playlists().insert(**params).execute()["id"]
-        cls.update_quota(55)
-        return id
-
-    @classmethod
     def get_playlist_items(cls, playlist: Playlist):
         items = []
         next_page_token = None
@@ -165,14 +152,3 @@ class YouService:
         date = cls.quota_date()
         quota = Registry.get(cls.quota_key, date, default=0) + cost
         Registry.set(cls.quota_key, {date: quota})
-
-    @classmethod
-    def quota_date(cls, obj: bool = False):
-        """
-        Youtube daily quotas reset at midnight Pacific Time (PT). Return the
-        current quota date string.
-
-        :return: str
-        """
-        dt = datetime.utcnow() - timedelta(hours=8)
-        return dt if obj else dt.strftime("%Y%m%d")
